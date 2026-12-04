@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDrugById, type Tier } from "@/data/drugs";
 import { TierBadge } from "../tier-badge";
+import { submitPriorAuth } from "./actions";
+import { PriorAuthForm } from "./PriorAuthForm";
 
 type DrugPageProps = {
   params: Promise<{ id: string }>;
@@ -79,6 +81,22 @@ export default async function DrugPage({ params }: DrugPageProps) {
           </dd>
         </div>
       </dl>
+
+      <section className="mt-10">
+        <h2 className="text-xl font-semibold tracking-tight">
+          Request prior authorization
+        </h2>
+        {drug.requiresPriorAuth ? (
+          <div className="mt-4">
+            <PriorAuthForm action={submitPriorAuth.bind(null, drug.id)} />
+          </div>
+        ) : (
+          <p className="mt-2 text-zinc-600 dark:text-zinc-400">
+            {drug.name} doesn&apos;t require prior authorization, so no request
+            is needed.
+          </p>
+        )}
+      </section>
     </article>
   );
 }
