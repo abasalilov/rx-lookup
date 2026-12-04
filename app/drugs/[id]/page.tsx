@@ -1,0 +1,84 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getDrugById, type Tier } from "@/data/drugs";
+import { TierBadge } from "../tier-badge";
+
+type DrugPageProps = {
+  params: Promise<{ id: string }>;
+};
+
+const tierLabels: Record<Tier, string> = {
+  1: "Generic",
+  2: "Preferred brand",
+  3: "Non-preferred brand",
+  4: "Specialty",
+};
+
+export async function generateMetadata({
+  params,
+}: DrugPageProps): Promise<Metadata> {
+  const { id } = await params;
+  const drug = getDrugById(id);
+  return {
+    title: drug ? `${drug.name} | Rx Lookup` : "Drug not found | Rx Lookup",
+  };
+}
+
+export default async function DrugPage({ params }: DrugPageProps) {
+  const { id } = await params;
+  const drug = getDrugById(id);
+
+  if (!drug) {
+    notFound();
+  }
+
+  return (
+    <article>
+      <Link
+        href="/drugs"
+        className="text-sm text-zinc-600 transition-colors hover:text-foreground dark:text-zinc-400"
+      >
+        ← All drugs
+      </Link>
+
+      <h1 className="mt-4 text-3xl font-semibold tracking-tight">
+        {drug.name}
+      </h1>
+      <p className="mt-1 text-zinc-600 dark:text-zinc-400">
+        {drug.genericName}
+      </p>
+      <p className="mt-4 text-lg">{drug.description}</p>
+
+      <dl className="mt-8 divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+        <div className="flex items-center justify-between gap-4 px-4 py-3">
+          <dt className="text-sm text-zinc-600 dark:text-zinc-400">
+            Drug class
+          </dt>
+          <dd className="text-right font-medium">{drug.drugClass}</dd>
+        </div>
+        <div className="flex items-center justify-between gap-4 px-4 py-3">
+          <dt className="text-sm text-zinc-600 dark:text-zinc-400">Tier</dt>
+          <dd className="flex items-center gap-2">
+            <TierBadge tier={drug.tier} />
+            <span className="font-medium">{tierLabels[drug.tier]}</span>
+          </dd>
+        </div>
+        <div className="flex items-center justify-between gap-4 px-4 py-3">
+          <dt className="text-sm text-zinc-600 dark:text-zinc-400">
+            Prior authorization
+          </dt>
+          <dd>
+            {drug.requiresPriorAuth ? (
+              <span className="rounded-full border border-amber-300 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:border-amber-700 dark:text-amber-400">
+                Required
+              </span>
+            ) : (
+              <span className="font-medium">Not required</span>
+            )}
+          </dd>
+        </div>
+      </dl>
+    </article>
+  );
+}

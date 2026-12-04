@@ -1,16 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getDrugs, type Tier } from "@/data/drugs";
+import { getDrugs } from "@/data/drugs";
+import { TierBadge } from "./tier-badge";
 
 export const metadata: Metadata = {
   title: "Drugs | Rx Lookup",
-};
-
-const tierStyles: Record<Tier, string> = {
-  1: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300",
-  2: "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300",
-  3: "bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-300",
-  4: "bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300",
 };
 
 export default function DrugsPage() {
@@ -42,11 +36,7 @@ export default function DrugsPage() {
                     Prior auth
                   </span>
                 )}
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${tierStyles[drug.tier]}`}
-                >
-                  Tier {drug.tier}
-                </span>
+                <TierBadge tier={drug.tier} />
               </div>
             </Link>
           </li>
