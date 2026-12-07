@@ -5,6 +5,7 @@ import { getDrugs } from "@/data/drugs";
 import {
   filterDrugs,
   parseFilters,
+  sortDrugs,
   type SearchParamsInput,
 } from "@/lib/drugFilters";
 import { DrugFilters } from "./DrugFilters";
@@ -39,7 +40,7 @@ export default function DrugsPage({ searchParams }: DrugsPageProps) {
 async function DrugResults({ searchParams }: DrugsPageProps) {
   const filters = parseFilters(await searchParams);
   const allDrugs = getDrugs();
-  const drugs = filterDrugs(allDrugs, filters);
+  const drugs = sortDrugs(filterDrugs(allDrugs, filters), filters.sort);
 
   return (
     <>

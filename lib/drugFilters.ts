@@ -1,9 +1,12 @@
 import type { Drug, Tier } from "../data/drugs";
 
+export type DrugSort = "name" | "tier";
+
 export type DrugFilters = {
   q?: string;
   tier?: Tier;
   pa?: boolean;
+  sort?: DrugSort;
 };
 
 export type SearchParamsInput = Record<string, string | string[] | undefined>;
@@ -30,6 +33,9 @@ export function parseFilters(searchParams: SearchParamsInput): DrugFilters {
   if (pa === "true") filters.pa = true;
   else if (pa === "false") filters.pa = false;
 
+  const sort = first(searchParams.sort);
+  if (sort === "name" || sort === "tier") filters.sort = sort;
+
   return filters;
 }
 
@@ -50,5 +56,13 @@ export function filterDrugs(drugs: Drug[], filters: DrugFilters): Drug[] {
       return false;
     }
     return true;
+  });
+}
+
+/** Returns a new array sorted by name (A–Z), or by tier (1→4) then name. */
+export function sortDrugs(drugs: Drug[], sort: DrugSort = "name"): Drug[] {
+  return [...drugs].sort((a, b) => {
+    const byTier = sort === "tier" ? a.tier - b.tier : 0;
+    return byTier || a.name.localeCompare(b.name, "en");
   });
 }
