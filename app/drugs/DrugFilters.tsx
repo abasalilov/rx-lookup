@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { parseFilters } from "@/lib/drugFilters";
 
-type FilterKey = "q" | "tier" | "pa";
+type FilterKey = "q" | "tier" | "pa" | "sort";
 
 const TIER_OPTIONS = [
   { label: "All", value: null },
@@ -18,6 +18,12 @@ const PA_OPTIONS = [
   { label: "All", value: null },
   { label: "Required", value: "true" },
   { label: "Not required", value: "false" },
+] as const;
+
+// Name is the default sort, so it clears the param.
+const SORT_OPTIONS = [
+  { label: "Name", value: null },
+  { label: "Tier", value: "tier" },
 ] as const;
 
 function buttonClass(active: boolean): string {
@@ -58,6 +64,7 @@ export function DrugFilters() {
 
   const activeTier = current.tier === undefined ? null : String(current.tier);
   const activePa = current.pa === undefined ? null : String(current.pa);
+  const activeSort = current.sort === "tier" ? "tier" : null;
 
   return (
     <div className="mt-6 space-y-4">
@@ -110,6 +117,30 @@ export function DrugFilters() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setParam("pa", option.value)}
+                className={buttonClass(active)}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div
+          role="group"
+          aria-label="Sort by"
+          className="flex items-center gap-2"
+        >
+          <span className="text-sm text-zinc-600 dark:text-zinc-400">
+            Sort by
+          </span>
+          {SORT_OPTIONS.map((option) => {
+            const active = activeSort === option.value;
+            return (
+              <button
+                key={option.label}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setParam("sort", option.value)}
                 className={buttonClass(active)}
               >
                 {option.label}

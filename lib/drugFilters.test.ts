@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getDrugs } from "../data/drugs";
-import { filterDrugs, parseFilters } from "./drugFilters";
+import { filterDrugs, parseFilters, sortDrugs } from "./drugFilters";
 
 const ids = (filters: Parameters<typeof filterDrugs>[1]) =>
   filterDrugs(getDrugs(), filters).map((d) => d.id);
@@ -27,6 +27,14 @@ describe("parseFilters", () => {
     expect(parseFilters({ pa })).toEqual({});
   });
 
+  it.each(["name", "tier"] as const)("parses sort %j", (sort) => {
+    expect(parseFilters({ sort })).toEqual({ sort });
+  });
+
+  it.each(["banana", "TIER", ""])("drops invalid sort %j", (sort) => {
+    expect(parseFilters({ sort })).toEqual({});
+  });
+
   it("drops a blank q", () => {
     expect(parseFilters({ q: "   " })).toEqual({});
   });
@@ -44,7 +52,7 @@ describe("parseFilters", () => {
   });
 
   it("ignores unknown params", () => {
-    expect(parseFilters({ sort: "name" })).toEqual({});
+    expect(parseFilters({ page: "2" })).toEqual({});
   });
 });
 
@@ -86,6 +94,39 @@ describe("filterDrugs", () => {
     const drugs = getDrugs();
     const before = [...drugs];
     filterDrugs(drugs, { tier: 1 });
+    expect(drugs).toEqual(before);
+  });
+});
+
+describe("sortDrugs", () => {
+  const [base] = getDrugs();
+  const drugs = [
+    { ...base, name: "Cozaar", tier: 2 as const },
+    { ...base, name: "Zoloft", tier: 1 as const },
+    { ...base, name: "Advair", tier: 4 as const },
+    { ...base, name: "Benicar", tier: 2 as const },
+  ];
+  const names = (list: ReturnType<typeof sortDrugs>) =>
+    list.map((d) => d.name);
+
+  it("sorts by name A–Z by default", () => {
+    const expected = ["Advair", "Benicar", "Cozaar", "Zoloft"];
+    expect(names(sortDrugs(drugs))).toEqual(expected);
+    expect(names(sortDrugs(drugs, "name"))).toEqual(expected);
+  });
+
+  it("sorts by tier 1→4, then by name within a tier", () => {
+    expect(names(sortDrugs(drugs, "tier"))).toEqual([
+      "Zoloft",
+      "Benicar",
+      "Cozaar",
+      "Advair",
+    ]);
+  });
+
+  it("returns a new array without mutating the input", () => {
+    const before = [...drugs];
+    expect(sortDrugs(drugs, "tier")).not.toBe(drugs);
     expect(drugs).toEqual(before);
   });
 });
