@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { getDrugById, type Tier } from "@/data/drugs";
 import { TierBadge } from "../tier-badge";
 import { submitPriorAuth } from "./actions";
+import { FormularyStatus } from "./FormularyStatus";
 import { PriorAuthForm } from "./PriorAuthForm";
 
 type DrugPageProps = {
@@ -78,6 +80,17 @@ export default async function DrugPage({ params }: DrugPageProps) {
             ) : (
               <span className="font-medium">Not required</span>
             )}
+          </dd>
+        </div>
+        <div className="flex items-center justify-between gap-4 px-4 py-3">
+          <dt className="text-sm text-zinc-600 dark:text-zinc-400">
+            Formulary
+          </dt>
+          <dd className="text-right">
+            {/* Streams in separately, so a slow service doesn't hold up the page. */}
+            <Suspense fallback="Loading…">
+              <FormularyStatus drugId={drug.id} />
+            </Suspense>
           </dd>
         </div>
       </dl>
