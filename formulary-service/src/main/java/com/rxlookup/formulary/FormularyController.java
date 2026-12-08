@@ -9,8 +9,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class FormularyController {
 
-    // Placeholder: every drug gets the same tier until there is real formulary data.
-    private static final int DEFAULT_TIER = 2;
+    private final FormularyService formularyService;
+
+    // Constructor injection: Spring creates this controller and passes in the
+    // FormularyService bean. With only one constructor, @Autowired isn't needed.
+    public FormularyController(FormularyService formularyService) {
+        this.formularyService = formularyService;
+    }
 
     // @GetMapping routes HTTP GET requests matching this path to the method below.
     // {drugId} is a placeholder that matches one path segment.
@@ -18,6 +23,6 @@ public class FormularyController {
     public FormularyEntry getFormularyEntry(
             // @PathVariable fills this parameter from the {drugId} segment of the URL.
             @PathVariable String drugId) {
-        return new FormularyEntry(drugId, DEFAULT_TIER);
+        return formularyService.getEntry(drugId);
     }
 }
