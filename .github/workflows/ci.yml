@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  # Runs when a PR is opened or reopened, and on each new commit to it.
+  pull_request:
+  push:
+    branches: [main]
+
+# The jobs only need to read the code.
+permissions:
+  contents: read
+
+# Jobs run in parallel unless one declares that it needs another.
+jobs:
+  node:
+    name: Node
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      # Only Chromium, the one browser in playwright.config.ts.
+      # --with-deps also installs the Linux libraries it needs.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+  java:
+    name: Java
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: formulary-service
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: formulary-service/pom.xml
+      - run: ./mvnw --batch-mode test
