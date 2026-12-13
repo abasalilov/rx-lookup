@@ -8,6 +8,7 @@ import {
   sortDrugs,
   type SearchParamsInput,
 } from "@/lib/drugFilters";
+import { BackToTopButton } from "./back-to-top-button";
 import { DrugFilters } from "./DrugFilters";
 import { TierBadge } from "./tier-badge";
 
@@ -33,6 +34,8 @@ export default function DrugsPage({ searchParams }: DrugsPageProps) {
       <Suspense fallback={<ResultsFallback />}>
         <DrugResults searchParams={searchParams} />
       </Suspense>
+
+      <BackToTopButton />
     </>
   );
 }
@@ -64,7 +67,8 @@ async function DrugResults({ searchParams }: DrugsPageProps) {
             <li key={drug.id}>
               <Link
                 href={`/drugs/${drug.id}`}
-                className="flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900"
+                aria-describedby={`${drug.id}-description`}
+                className="group relative flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900"
               >
                 <div className="min-w-0">
                   <p className="font-medium">{drug.name}</p>
@@ -72,6 +76,14 @@ async function DrugResults({ searchParams }: DrugsPageProps) {
                     {drug.genericName}
                   </p>
                 </div>
+                {/* Between name and badges so row text still reads "Name … Tier N" (e2e relies on it). */}
+                <span
+                  id={`${drug.id}-description`}
+                  role="tooltip"
+                  className="pointer-events-none invisible absolute left-4 top-full z-10 mt-1 max-w-sm rounded-md bg-zinc-900 px-3 py-2 text-xs text-white opacity-0 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100 dark:bg-zinc-100 dark:text-zinc-900"
+                >
+                  {drug.description}
+                </span>
                 <div className="flex shrink-0 items-center gap-2">
                   {drug.requiresPriorAuth && (
                     <span className="rounded-full border border-amber-300 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:border-amber-700 dark:text-amber-400">
