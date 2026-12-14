@@ -1,0 +1,19 @@
+# Production profile. Start with SPRING_PROFILES_ACTIVE=prod.
+spring:
+  # No defaults: each value must come from an environment variable, so the
+  # service never falls back to the local dev database or credentials.
+  datasource:
+    # JDBC address of the database, e.g. jdbc:postgresql://host:5432/formulary.
+    url: ${DB_URL}
+    # Database user.
+    username: ${DB_USER}
+    # Database password.
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      # Check on startup that the tables match the entities, and refuse to start
+      # if they don't. Never creates or changes tables.
+      ddl-auto: validate
+    # Don't print SQL statements; they're noisy and can expose data in logs.
+    show-sql: false

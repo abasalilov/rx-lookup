@@ -1,0 +1,25 @@
+# Local development profile (the default; see application.yml).
+spring:
+  # Connection to the Postgres container in docker-compose.yml.
+  # ${NAME:default} reads an environment variable, falling back to the default,
+  # so another database can be used without changing this file.
+  datasource:
+    # JDBC address of the database: host, port and database name.
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/formulary}
+    # Database user; matches POSTGRES_USER in docker-compose.yml.
+    username: ${DB_USER:formulary}
+    # Database password; matches POSTGRES_PASSWORD in docker-compose.yml.
+    password: ${DB_PASSWORD:formulary}
+
+  jpa:
+    hibernate:
+      # On startup, Hibernate creates the formulary_entries table from
+      # FormularyEntity if it is missing (and adds new columns). Fine for local
+      # development; a real deployment would use migrations instead.
+      ddl-auto: update
+    # Print every SQL statement Hibernate runs to the console.
+    show-sql: true
+    properties:
+      hibernate:
+        # Spread the printed SQL over several indented lines so it's readable.
+        format_sql: true
