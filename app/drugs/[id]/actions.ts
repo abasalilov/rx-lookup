@@ -5,7 +5,8 @@ import { getDrugById } from "@/data/drugs";
 import {
   priorAuthSchema,
   type PriorAuthFieldErrors,
-  type PriorAuthInput,
+  type PriorAuthUrgency,
+  type PriorAuthValues,
 } from "@/lib/priorAuthSchema";
 
 export type PriorAuthState =
@@ -14,9 +15,9 @@ export type PriorAuthState =
       status: "error";
       message?: string;
       fieldErrors: PriorAuthFieldErrors;
-      values: PriorAuthInput;
+      values: PriorAuthValues;
     }
-  | { status: "success"; requestId: string };
+  | { status: "success"; requestId: string; urgency: PriorAuthUrgency };
 
 function fakeRequestId(): string {
   return `PA-${Date.now().toString(36).toUpperCase()}-${Math.random()
@@ -30,10 +31,11 @@ export async function submitPriorAuth(
   _prevState: PriorAuthState,
   formData: FormData,
 ): Promise<PriorAuthState> {
-  const values: PriorAuthInput = {
+  const values: PriorAuthValues = {
     memberId: String(formData.get("memberId") ?? ""),
     prescriberName: String(formData.get("prescriberName") ?? ""),
     reason: String(formData.get("reason") ?? ""),
+    urgency: String(formData.get("urgency") ?? ""),
   };
 
   // Server actions are public endpoints, so don't trust the bound drugId.
@@ -59,5 +61,9 @@ export async function submitPriorAuth(
   // Simulate a slow backend call.
   await new Promise((resolve) => setTimeout(resolve, 1000));
 
-  return { status: "success", requestId: fakeRequestId() };
+  return {
+    status: "success",
+    requestId: fakeRequestId(),
+    urgency: result.data.urgency,
+  };
 }

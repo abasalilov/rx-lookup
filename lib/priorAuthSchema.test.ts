@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { priorAuthSchema, type PriorAuthField, type PriorAuthInput } from "./priorAuthSchema";
+import {
+  URGENCY_ERROR,
+  priorAuthSchema,
+  type PriorAuthField,
+  type PriorAuthInput,
+} from "./priorAuthSchema";
 
 const valid: PriorAuthInput = {
   memberId: "ABC123456789",
   prescriberName: "Dr. Jane Smith",
   reason: "Patient failed two preferred alternatives.",
+  urgency: "Urgent",
 };
 
 function errorsFor(input: Partial<Record<PriorAuthField, unknown>>) {
@@ -66,9 +72,36 @@ describe("priorAuthSchema", () => {
     });
   });
 
-  it("reports all three fields when everything is empty", () => {
-    expect(new Set(errorsFor({ memberId: "", prescriberName: "", reason: "" }))).toEqual(
-      new Set(["memberId", "prescriberName", "reason"]),
-    );
+  describe("urgency", () => {
+    it.each([
+      ["Urgent", "Urgent"],
+      ["Standard", "Standard"],
+      ["surrounding whitespace", " Standard "],
+    ])("accepts %s", (_label, urgency) => {
+      const result = priorAuthSchema.safeParse({ ...valid, urgency });
+      expect(result.success && result.data.urgency).toBe(urgency.trim());
+    });
+
+    it.each([
+      ["missing", undefined],
+      ["empty", ""],
+      ["whitespace only", "   "],
+      ["numbers only", "123"],
+      ["wrong case", "urgent"],
+      ["another word", "High"],
+      ["a number type", 1],
+    ])("rejects %s with the urgency message", (_label, urgency) => {
+      const result = priorAuthSchema.safeParse({ ...valid, urgency });
+      expect(result.success).toBe(false);
+      expect(result.error?.issues).toEqual([
+        expect.objectContaining({ path: ["urgency"], message: URGENCY_ERROR }),
+      ]);
+    });
+  });
+
+  it("reports all four fields when everything is empty", () => {
+    expect(
+      new Set(errorsFor({ memberId: "", prescriberName: "", reason: "", urgency: "" })),
+    ).toEqual(new Set(["memberId", "prescriberName", "reason", "urgency"]));
   });
 });

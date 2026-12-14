@@ -1,34 +1,7 @@
-import { Suspense } from "react";
-import SearchBox from "./SearchBox";
-import { parseFilters } from "@/lib/drugFilters";
+import { someServerAction } from "../fakeActions";
+import TestForm from "./form";
 
-export default function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{ tier?: string }>;
-}) {
-  return (
-    <>
-      <Suspense>
-        <SearchBox />
-      </Suspense>
-      <Suspense>
-        <TierRow searchParams={searchParams} />
-      </Suspense>
-    </>
-  );
+export default function TestPage() {
+  const signUpPro = someServerAction.bind(null, "pro");
+  return <TestForm action={signUpPro} />;
 }
-
-const TierRow = async ({
-  searchParams,
-}: {
-  searchParams: Promise<{ tier?: string }>;
-}) => {
-  const { tier } = parseFilters(await searchParams);
-  const h1 = tier !== undefined ? tier : "All tiers";
-  return (
-    <div>
-      <h1>{`Tier: ${h1}`}</h1>
-    </div>
-  );
-};
