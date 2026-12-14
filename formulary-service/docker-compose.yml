@@ -1,0 +1,26 @@
+# Local Postgres for formulary-service. Start it with `docker compose up -d`
+# from this folder; stop it with `docker compose down` (add -v to wipe the data).
+services:
+  postgres:
+    image: postgres:16
+    # The official image creates this database and user on first start.
+    # Dev-only credentials; application-dev.yml uses the same values by default.
+    environment:
+      POSTGRES_DB: formulary
+      POSTGRES_USER: formulary
+      POSTGRES_PASSWORD: formulary
+    # host:container, so the app connects to localhost:5432.
+    ports:
+      - "5432:5432"
+    # A named volume keeps the data when the container is recreated.
+    volumes:
+      - formulary-data:/var/lib/postgresql/data
+    # Marks the container "healthy" once Postgres accepts connections.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U formulary -d formulary"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  formulary-data:

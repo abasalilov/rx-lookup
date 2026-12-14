@@ -1,0 +1,13 @@
+# Settings shared by every profile. Profile-specific settings live in
+# application-<profile>.yml, which Spring loads on top of this file.
+spring:
+  profiles:
+    # The profile used when none is chosen. Override it with the
+    # SPRING_PROFILES_ACTIVE environment variable, e.g. SPRING_PROFILES_ACTIVE=prod.
+    active: dev
+
+  jpa:
+    # Off: close the database session when the service method returns, rather
+    # than keeping it open while the controller writes the response. Also
+    # silences Spring Boot's startup warning about this setting.
+    open-in-view: false
