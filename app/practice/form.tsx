@@ -6,7 +6,11 @@ import { ChildBtn } from "./childBtn";
 
 const initialState: init = { status: "", email: "", message: "", plan: "" };
 
-export default function TestForm({ action }: { action: any }) {
+type TestFormProps = {
+  action: (state: init, formData: FormData) => Promise<init>;
+};
+
+export default function TestForm({ action }: TestFormProps) {
   const [state, formAction, isPending] = useActionState(action, initialState);
   console.log("state", state);
   const submittedMessage =
