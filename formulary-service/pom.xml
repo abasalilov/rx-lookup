@@ -27,6 +27,29 @@
       <artifactId>spring-boot-starter-web</artifactId>
     </dependency>
 
+    <!-- Spring Data JPA with Hibernate: maps @Entity classes to tables and generates
+         repository implementations from interfaces. Also brings HikariCP, the
+         connection pool. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+
+    <!-- Bean Validation (Hibernate Validator): checks annotations such as @NotBlank
+         and @Min on request objects. Spring runs it for parameters marked @Valid. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+
+    <!-- The JDBC driver that talks to Postgres. "runtime" scope: our code never
+         imports it directly; it is only loaded when the app runs. -->
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
     <!-- JUnit 5 and other test libraries. "test" scope means they are available only
          when compiling and running tests, and are left out of the packaged jar. -->
     <dependency>

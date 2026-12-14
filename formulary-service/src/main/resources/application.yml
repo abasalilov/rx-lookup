@@ -1,0 +1,19 @@
+spring:
+  # Connection to the Postgres container in docker-compose.yml.
+  # ${NAME:default} reads an environment variable, falling back to the default,
+  # so another database can be used without changing this file.
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/formulary}
+    username: ${DB_USER:formulary}
+    password: ${DB_PASSWORD:formulary}
+
+  jpa:
+    hibernate:
+      # On startup, Hibernate creates the formulary_entries table from
+      # FormularyEntity if it is missing (and adds new columns). Fine for local
+      # development; a real deployment would use migrations instead.
+      ddl-auto: update
+    # Off: close the database session when the service method returns, rather
+    # than keeping it open while the controller writes the response. Also
+    # silences Spring Boot's startup warning about this setting.
+    open-in-view: false

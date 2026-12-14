@@ -1,6 +1,5 @@
 package com.rxlookup.formulary;
 
-import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -10,22 +9,40 @@ import org.springframework.stereotype.Service;
 @Service
 public class FormularyService {
 
-    // A Map looks up a value by key: here, drug ID -> entry. Map.of takes alternating
-    // keys and values and returns an immutable map, so it is safe to share between
-    // requests running at the same time.
-    // Mock data: a subset of data/drugs.ts in the Next.js app, copied by hand.
-    private static final Map<String, FormularyEntry> ENTRIES = Map.of(
-            "lisinopril", new FormularyEntry("lisinopril", 1, false),
-            "jardiance", new FormularyEntry("jardiance", 2, true),
-            "entresto", new FormularyEntry("entresto", 3, false),
-            "humira", new FormularyEntry("humira", 4, true));
+    private final FormularyRepository repository;
+
+    // Constructor injection, as in FormularyController: Spring passes in the
+    // repository bean it generated. Tests pass a Mockito mock instead.
+    public FormularyService(FormularyRepository repository) {
+        this.repository = repository;
+    }
 
     // Optional is a container holding either one value or nothing. Returning it tells
     // callers the entry may be missing, so they handle that case instead of risking a
     // NullPointerException.
     public Optional<FormularyEntry> getEntry(String drugId) {
-        // Map.get returns null for an unknown key; ofNullable turns null into an
-        // empty Optional and wraps anything else.
-        return Optional.ofNullable(ENTRIES.get(drugId));
+        // findById runs "select ... where drug_id = ?" and returns an empty Optional
+        // when no row matches. Optional.map converts the entity to the DTO only if
+        // one was found.
+        return repository.findById(drugId).map(this::toDto);
+    }
+
+    // Creates the entry, or updates it if one with this drugId already exists.
+    // Expects a request the controller has already validated (no null fields).
+    public FormularyEntry save(CreateFormularyRequest request) {
+        // Request -> entity. Integer and Boolean unbox to int and boolean here.
+        FormularyEntity entity = new FormularyEntity(
+                request.drugId(), request.tier(), request.requiresPriorAuth());
+        // save() inserts when no row has this @Id and updates the row when one does.
+        // It returns the entity as stored, which is what we send back.
+        FormularyEntity saved = repository.save(entity);
+        return toDto(saved);
+    }
+
+    // Entity -> DTO. The controller returns FormularyEntry, so the JSON shape stays
+    // the same even if the table changes later.
+    private FormularyEntry toDto(FormularyEntity entity) {
+        return new FormularyEntry(
+                entity.getDrugId(), entity.getTier(), entity.isRequiresPriorAuth());
     }
 }

@@ -1,8 +1,12 @@
 package com.rxlookup.formulary;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 // @RestController registers this class as a web request handler and writes each
@@ -30,5 +34,20 @@ public class FormularyController {
         // ResponseEntity.of unwraps an Optional: 200 with the value as the body if
         // present, 404 with no body if empty.
         return ResponseEntity.of(formularyService.getEntry(drugId));
+    }
+
+    // @PostMapping routes HTTP POST requests for /formulary to the method below.
+    // Creates the entry or updates an existing one; either way the response is 200
+    // with the saved entry as JSON.
+    @PostMapping("/formulary")
+    public FormularyEntry saveFormularyEntry(
+            // @RequestBody: Jackson reads the request's JSON body into the record.
+            // Malformed JSON is rejected with a 400.
+            // @Valid: runs the record's constraints (@NotBlank, @Min, ...) before this
+            // method is called. If any fail, Spring throws
+            // MethodArgumentNotValidException and responds with 400, so this method
+            // only ever sees valid input.
+            @Valid @RequestBody CreateFormularyRequest request) {
+        return formularyService.save(request);
     }
 }
