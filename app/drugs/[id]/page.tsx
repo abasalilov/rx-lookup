@@ -36,7 +36,7 @@ export default async function DrugPage({ params }: DrugPageProps) {
   if (!drug) {
     notFound();
   }
-
+  console.log("🍽️ 1 waiter: page");
   return (
     <article>
       <Link

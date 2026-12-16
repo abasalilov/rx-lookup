@@ -25,7 +25,8 @@ public class FormularyController {
     // @GetMapping routes HTTP GET requests matching this path to the method below.
     // {drugId} is a placeholder that matches one path segment.
     //
-    // ResponseEntity represents the whole HTTP response (status, headers, and body),
+    // ResponseEntity represents the whole HTTP response (status, headers, and
+    // body),
     // so this method can choose the status code instead of always sending 200.
     @GetMapping("/formulary/{drugId}")
     public ResponseEntity<FormularyEntry> getFormularyEntry(
@@ -33,6 +34,7 @@ public class FormularyController {
             @PathVariable String drugId) {
         // ResponseEntity.of unwraps an Optional: 200 with the value as the body if
         // present, 404 with no body if empty.
+        System.out.println("🍽️ 4 order window");
         return ResponseEntity.of(formularyService.getEntry(drugId));
     }
 

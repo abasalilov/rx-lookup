@@ -17,13 +17,16 @@ public class FormularyService {
         this.repository = repository;
     }
 
-    // Optional is a container holding either one value or nothing. Returning it tells
-    // callers the entry may be missing, so they handle that case instead of risking a
+    // Optional is a container holding either one value or nothing. Returning it
+    // tells
+    // callers the entry may be missing, so they handle that case instead of risking
+    // a
     // NullPointerException.
     public Optional<FormularyEntry> getEntry(String drugId) {
         // findById runs "select ... where drug_id = ?" and returns an empty Optional
         // when no row matches. Optional.map converts the entity to the DTO only if
         // one was found.
+        System.out.println("5 chef asks clerk");
         return repository.findById(drugId).map(this::toDto);
     }
 
@@ -42,6 +45,7 @@ public class FormularyService {
     // Entity -> DTO. The controller returns FormularyEntry, so the JSON shape stays
     // the same even if the table changes later.
     private FormularyEntry toDto(FormularyEntity entity) {
+        System.out.println("7 chef plates");
         return new FormularyEntry(
                 entity.getDrugId(), entity.getTier(), entity.isRequiresPriorAuth());
     }

@@ -32,7 +32,7 @@ export async function getFormulary(drugId: string): Promise<FormularyResult> {
     if (!baseUrl) {
       throw new Error("FORMULARY_API_URL is not set");
     }
-
+    console.log("3 runner leaves 🌐");
     const response = await fetch(
       `${baseUrl}/formulary/${encodeURIComponent(drugId)}`,
       // The signal also covers reading the body below.
@@ -47,6 +47,7 @@ export async function getFormulary(drugId: string): Promise<FormularyResult> {
     }
 
     const entry = formularyEntrySchema.parse(await response.json());
+    console.log("8 runner inspected: found");
     return { status: "found", entry };
   } catch (error) {
     console.error("Formulary lookup failed:", error);

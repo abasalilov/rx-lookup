@@ -2,6 +2,7 @@ import { getFormulary } from "@/lib/formularyApi";
 import { TierBadge } from "../tier-badge";
 
 export async function FormularyStatus({ drugId }: { drugId: string }) {
+  console.log("🍽️ 2 waiter: asks runner");
   const result = await getFormulary(drugId);
 
   switch (result.status) {
