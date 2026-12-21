@@ -31,6 +31,24 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
 
+  mcp:
+    name: MCP
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mcp-formulary
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mcp-formulary/package-lock.json
+      - run: npm ci
+      - run: npm run test
+      - run: npm run build
+
   java:
     name: Java
     runs-on: ubuntu-latest
