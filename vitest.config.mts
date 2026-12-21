@@ -9,6 +9,10 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
-    exclude: [...configDefaults.exclude, "e2e/**"], // run by Playwright
+    exclude: [
+      ...configDefaults.exclude,
+      "e2e/**", // run by Playwright
+      "mcp-formulary/**", // has its own package.json and tests
+    ],
   },
 });

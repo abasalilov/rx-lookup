@@ -22,6 +22,10 @@
 # production
 /build
 
+# mcp-formulary (own package)
+mcp-formulary/node_modules
+mcp-formulary/dist
+
 # misc
 .DS_Store
 *.pem
