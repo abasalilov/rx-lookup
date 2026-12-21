@@ -3,8 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "db:up": "docker compose -f formulary-service/docker-compose.yml up -d",
     "dev": "next dev",
     "build": "next build",
+    "java:dev": "cd formulary-service && JAVA_HOME=$(/usr/libexec/java_home -v 21) SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
