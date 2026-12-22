@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 // CommandLineRunner: Spring calls run() once, after the app has started and the
 // database connection and tables are ready, but before we consider startup done.
 @Component
+@Profile("dev")
 public class FormularySeeder implements CommandLineRunner {
 
     private final FormularyRepository repository;
