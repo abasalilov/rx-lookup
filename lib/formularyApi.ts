@@ -3,7 +3,7 @@ import "server-only";
 import { io } from "next/cache";
 import { z } from "zod";
 
-const TIMEOUT_MS = 2000;
+const TIMEOUT_MS = 8000;
 
 const formularyEntrySchema = z.object({
   drugId: z.string(),
