@@ -33,5 +33,21 @@ claude mcp add rx-formulary -e FORMULARY_API_URL=http://localhost:8080 -- node "
 This uses local scope, so it's private to you and to this project. Check it with `claude mcp list`, or
 with `/mcp` inside Claude Code. Then ask: "is humira covered?"
 
+## Run over HTTP
+
+`dist/http.js` serves the same `lookup_formulary` tool over MCP Streamable HTTP at `POST /mcp`
+(stateless, so it can run on Cloud Run). Every `/mcp` request needs `Authorization: Bearer $MCP_AUTH_TOKEN`.
+`GET /healthz` is open.
+
+```sh
+MCP_AUTH_TOKEN=<your-token> FORMULARY_API_URL=http://localhost:8080 PORT=3001 node mcp-formulary/dist/http.js
+```
+
+Register it with Claude Code:
+
+```sh
+claude mcp add --transport http rx-formulary-http http://localhost:3001/mcp --header "Authorization: Bearer $MCP_AUTH_TOKEN"
+```
+
 `FORMULARY_API_URL` is read by the server process. It has no `NEXT_PUBLIC_` prefix because it never
 reaches a browser.
