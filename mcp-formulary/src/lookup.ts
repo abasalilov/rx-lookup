@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const TIMEOUT_MS = 1000;
+export const TIMEOUT_MS = 8000;
 
 // Same shape as lib/formularyApi.ts and the Java FormularyEntry record.
 const formularyEntrySchema = z.object({

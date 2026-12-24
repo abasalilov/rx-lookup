@@ -28,7 +28,7 @@ const requireAuth = (
   }
 };
 
-app.get("/healthz", (req, res) => {
+app.get("/health", (req, res) => {
   return res.status(200).send({ ok: true });
 });
 
