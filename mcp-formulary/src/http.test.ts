@@ -53,8 +53,8 @@ afterAll(() => {
 });
 
 describe("http server", () => {
-  it("GET /healthz returns 200", async () => {
-    const res = await fetch(`${baseUrl}/healthz`);
+  it("GET /health returns 200", async () => {
+    const res = await fetch(`${baseUrl}/health`);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
   });
@@ -70,9 +70,12 @@ describe("http server", () => {
 
   it("lists lookup_formulary with a valid token", async () => {
     const client = new Client({ name: "http-test", version: "0.0.0" });
-    const transport = new StreamableHTTPClientTransport(new URL(`${baseUrl}/mcp`), {
-      requestInit: { headers: { Authorization: `Bearer ${token}` } },
-    });
+    const transport = new StreamableHTTPClientTransport(
+      new URL(`${baseUrl}/mcp`),
+      {
+        requestInit: { headers: { Authorization: `Bearer ${token}` } },
+      },
+    );
     await client.connect(transport);
     try {
       const { tools } = await client.listTools();

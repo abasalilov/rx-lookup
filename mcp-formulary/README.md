@@ -37,7 +37,7 @@ with `/mcp` inside Claude Code. Then ask: "is humira covered?"
 
 `dist/http.js` serves the same `lookup_formulary` tool over MCP Streamable HTTP at `POST /mcp`
 (stateless, so it can run on Cloud Run). Every `/mcp` request needs `Authorization: Bearer $MCP_AUTH_TOKEN`.
-`GET /healthz` is open.
+`GET /health` is open.
 
 ```sh
 MCP_AUTH_TOKEN=<your-token> FORMULARY_API_URL=http://localhost:8080 PORT=3001 node mcp-formulary/dist/http.js
