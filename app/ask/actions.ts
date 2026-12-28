@@ -1,12 +1,11 @@
 "use server";
 import { askQuestion } from "@/lib/askSchema";
-export type AskState =
-  | { status: "idle" }
-  | { status: "answered"; answer: string }
-  | {
-      status: "error";
-      message: string;
-    };
+import {
+  answerCoverageQuestion,
+  type CoverageReply,
+} from "@/lib/coverageQuestionReplies";
+
+export type AskState = { status: "idle" } | CoverageReply;
 
 export const askCoverage = async (
   prevSate: AskState,
@@ -14,12 +13,8 @@ export const askCoverage = async (
 ): Promise<AskState> => {
   const question = formData.get("question");
   const answer = askQuestion.safeParse({ question: question });
-  console.log("asfasdf", answer);
   if (answer.success) {
-    return {
-      status: "answered",
-      answer: `You asked: ${answer.data.question}`,
-    };
+    return answerCoverageQuestion(answer.data.question);
   } else {
     return {
       status: "error",
