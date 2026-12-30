@@ -1,5 +1,6 @@
 import { getFormulary } from "@/lib/formularyApi";
 import { TierBadge } from "../tier-badge";
+import RetryButton from "./RetryButton";
 
 export async function FormularyStatus({ drugId }: { drugId: string }) {
   console.log("🍽️ 2 waiter: asks runner");
@@ -20,6 +21,11 @@ export async function FormularyStatus({ drugId }: { drugId: string }) {
     case "not-found":
       return "No formulary data";
     case "unavailable":
-      return "Formulary unavailable";
+      return (
+        <span>
+          {"Formulary unavailable"}
+          <RetryButton />
+        </span>
+      );
   }
 }

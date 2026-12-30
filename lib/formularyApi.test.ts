@@ -75,7 +75,7 @@ describe("getFormulary", () => {
 
     const result = getFormulary("humira");
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    expect(timeout).toHaveBeenCalledWith(8000);
+    expect(timeout).toHaveBeenCalledWith(15000);
     controller.abort();
 
     expect(await result).toEqual({ status: "unavailable" });

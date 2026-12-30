@@ -7,6 +7,7 @@ import { TierBadge } from "../tier-badge";
 import { submitPriorAuth } from "./actions";
 import { FormularyStatus } from "./FormularyStatus";
 import { PriorAuthForm } from "./PriorAuthForm";
+import SlowLoading from "./SlowLoading";
 
 type DrugPageProps = {
   params: Promise<{ id: string }>;
@@ -88,7 +89,7 @@ export default async function DrugPage({ params }: DrugPageProps) {
           </dt>
           <dd className="text-right">
             {/* Streams in separately, so a slow service doesn't hold up the page. */}
-            <Suspense fallback="Loading…">
+            <Suspense fallback={<SlowLoading />}>
               <FormularyStatus drugId={drug.id} />
             </Suspense>
           </dd>

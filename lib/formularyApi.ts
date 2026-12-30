@@ -3,7 +3,7 @@ import "server-only";
 import { io } from "next/cache";
 import { z } from "zod";
 
-const TIMEOUT_MS = 8000;
+const TIMEOUT_MS = 15000;
 
 const formularyEntrySchema = z.object({
   drugId: z.string(),
@@ -47,6 +47,7 @@ export async function getFormulary(drugId: string): Promise<FormularyResult> {
     }
 
     const entry = formularyEntrySchema.parse(await response.json());
+    // await new Promise((resolve) => setTimeout(resolve, 10000));
     console.log("8 runner inspected: found");
     return { status: "found", entry };
   } catch (error) {
