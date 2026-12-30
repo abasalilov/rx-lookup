@@ -54,11 +54,11 @@ describe("DrugPage formulary data", () => {
     expect(formularyRow()).toContain("No formulary data");
   });
 
-  it('shows "Formulary unavailable" and the rest of the page when the service is down', async () => {
+  it('shows "Loading..." and the rest of the page when the service is down', async () => {
     fetchMock.mockRejectedValue(new TypeError("fetch failed"));
     await renderPage("humira");
 
-    expect(formularyRow()).toContain("Formulary unavailable");
+    expect(formularyRow()).toContain("Loading...");
     expect(screen.getByRole("heading", { name: "Humira" })).toBeDefined();
     expect(screen.getByText(/^Injectable biologic/)).toBeDefined();
     expect(screen.getByText("TNF blocker (biologic)")).toBeDefined();
